@@ -34,8 +34,11 @@ To view an external HDMI device *inside* the Fire Stick app without changing TV 
 
 ## Building & Installing the Signed APK
 
-### Option A: GitHub Actions (Automated Cloud Build)
-Push this repository to GitHub. The workflow at `.github/workflows/build-apk.yml` automatically runs unit tests, builds a signed `release` APK, verifies its signature with `apksigner`, and publishes `nova-hdmi-release-signed.apk` as a workflow artifact.
+### Option A: Direct APK via GitHub (Automated Cloud Build)
+Push this repository to GitHub. The workflow at `.github/workflows/build-apk.yml` automatically runs unit tests, builds a signed `release` APK, verifies its signature with `apksigner`, and publishes the direct `.apk` in two places:
+- **Directly in the repository**: `apk/nova-hdmi-release-signed.apk`
+- **GitHub Releases (recommended for Fire Stick Downloader)**: `https://github.com/<owner>/<repo>/releases/latest/download/nova-hdmi-release-signed.apk`
+- **Workflow artifact**: `nova-hdmi-signed-apk`
 
 *(Optional: Add `NOVA_KEYSTORE_BASE64`, `NOVA_KEYSTORE_PASSWORD`, `NOVA_KEY_ALIAS`, and `NOVA_KEY_PASSWORD` in GitHub Repository Secrets to sign with your persistent keystore across updates.)*
 
