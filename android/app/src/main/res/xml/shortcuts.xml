@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="hdmi_1"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_hdmi1_short"
+        android:shortcutLongLabel="@string/shortcut_hdmi1_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="novahdmi://switch/hdmi_1"
+            android:targetPackage="com.novahdmi.app"
+            android:targetClass="com.novahdmi.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="hdmi_2"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_hdmi2_short"
+        android:shortcutLongLabel="@string/shortcut_hdmi2_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="novahdmi://switch/hdmi_2"
+            android:targetPackage="com.novahdmi.app"
+            android:targetClass="com.novahdmi.app.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="setup_tv"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_setup_short"
+        android:shortcutLongLabel="@string/shortcut_setup_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="novahdmi://setup"
+            android:targetPackage="com.novahdmi.app"
+            android:targetClass="com.novahdmi.app.MainActivity" />
+    </shortcut>
+</shortcuts>

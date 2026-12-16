@@ -1,0 +1,6 @@
+{
+  "name": "Nova HDMI",
+  "description": "Native Android TV and Amazon Fire Stick HDMI source selector, smart TV network controller, and low-latency Media3 HDMI-to-IP stream viewer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

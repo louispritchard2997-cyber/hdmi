@@ -1,0 +1,87 @@
+name: Build Signed Nova HDMI APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 35 SDK & Build Tools
+        run: |
+          yes | sdkmanager "platforms;android-35" "build-tools;35.0.0" || true
+
+      - name: Set up Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Prepare Release Keystore
+        env:
+          NOVA_KEYSTORE_BASE64: ${{ secrets.NOVA_KEYSTORE_BASE64 }}
+          NOVA_KEYSTORE_PASSWORD: ${{ secrets.NOVA_KEYSTORE_PASSWORD }}
+          NOVA_KEY_ALIAS: ${{ secrets.NOVA_KEY_ALIAS }}
+          NOVA_KEY_PASSWORD: ${{ secrets.NOVA_KEY_PASSWORD }}
+        run: |
+          mkdir -p android/keystore
+          if [ -n "$NOVA_KEYSTORE_BASE64" ]; then
+            echo "$NOVA_KEYSTORE_BASE64" | base64 --decode > android/keystore/nova-hdmi-release.jks
+          else
+            keytool -genkeypair -v \
+              -keystore android/keystore/nova-hdmi-release.jks \
+              -alias "${NOVA_KEY_ALIAS:-novahdmi}" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "${NOVA_KEYSTORE_PASSWORD:-novahdmi2026}" \
+              -keypass "${NOVA_KEY_PASSWORD:-novahdmi2026}" \
+              -dname "CN=Nova HDMI, OU=TV Apps, O=Nova HDMI, L=London, ST=London, C=GB"
+          fi
+
+      - name: Run Unit Tests
+        run: gradle -p android testDebugUnitTest --no-daemon
+
+      - name: Build Signed Release APK
+        env:
+          NOVA_KEYSTORE_PATH: ${{ github.workspace }}/android/keystore/nova-hdmi-release.jks
+          NOVA_KEYSTORE_PASSWORD: ${{ secrets.NOVA_KEYSTORE_PASSWORD || 'novahdmi2026' }}
+          NOVA_KEY_ALIAS: ${{ secrets.NOVA_KEY_ALIAS || 'novahdmi' }}
+          NOVA_KEY_PASSWORD: ${{ secrets.NOVA_KEY_PASSWORD || 'novahdmi2026' }}
+        run: gradle -p android assembleRelease --no-daemon
+
+      - name: Verify APK Signature & Rename Output
+        run: |
+          APK_PATH=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            echo "Release APK not found!"
+            exit 1
+          fi
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name "apksigner" | sort -V | tail -n 1)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --verbose "$APK_PATH"
+          fi
+          mkdir -p dist-apk
+          cp "$APK_PATH" dist-apk/nova-hdmi-release-signed.apk
+          ls -lh dist-apk/nova-hdmi-release-signed.apk
+
+      - name: Upload Signed APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-hdmi-signed-apk
+          path: dist-apk/nova-hdmi-release-signed.apk
+          retention-days: 30

@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Local network TV control, SSDP/mDNS discovery, BroadLink UDP & HDMI-to-IP streaming -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+
+    <!-- Android TV & Fire TV hardware declarations (non-required for broad compatibility) -->
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.hdmi.cec"
+        android:required="false" />
+
+    <application
+        android:name=".NovaHdmiApplication"
+        android:allowBackup="true"
+        android:banner="@drawable/tv_banner"
+        android:hardwareAccelerated="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.NovaHDMI"
+        tools:targetApi="35">
+
+        <activity
+            android:name=".MainActivity"
+            android:banner="@drawable/tv_banner"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.NovaHDMI">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+
+            <!-- Deep links for Projectivy, Nova TV Launcher, ADB, and smart home automations -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="novahdmi" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!-- Direct intent dispatcher for third-party TV launchers & shortcut tiles -->
+        <activity
+            android:name=".launcher.ShortcutDispatchActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleInstance"
+            android:noHistory="true"
+            android:theme="@style/Theme.NovaHDMI.Transparent">
+            <intent-filter>
+                <action android:name="com.novahdmi.app.ACTION_SWITCH_SOURCE" />
+                <action android:name="com.novahdmi.app.ACTION_WATCH_SOURCE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Individual Launcher Shortcut Aliases (toggled dynamically in Launcher Settings) -->
+        <activity-alias
+            android:name=".launcher.AliasHdmi1"
+            android:banner="@drawable/banner_hdmi_1"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="HDMI 1"
+            android:targetActivity=".launcher.ShortcutDispatchActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="com.novahdmi.source_id"
+                android:value="hdmi_1" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".launcher.AliasHdmi2"
+            android:banner="@drawable/banner_hdmi_2"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="HDMI 2"
+            android:targetActivity=".launcher.ShortcutDispatchActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="com.novahdmi.source_id"
+                android:value="hdmi_2" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".launcher.AliasHdmi3"
+            android:banner="@drawable/banner_hdmi_3"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="HDMI 3"
+            android:targetActivity=".launcher.ShortcutDispatchActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="com.novahdmi.source_id"
+                android:value="hdmi_3" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".launcher.AliasHdmi4"
+            android:banner="@drawable/banner_hdmi_4"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="HDMI 4"
+            android:targetActivity=".launcher.ShortcutDispatchActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="com.novahdmi.source_id"
+                android:value="hdmi_4" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".launcher.AliasPlayStation"
+            android:banner="@drawable/banner_playstation"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="PlayStation"
+            android:targetActivity=".launcher.ShortcutDispatchActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="com.novahdmi.source_id"
+                android:value="playstation" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".launcher.AliasXbox"
+            android:banner="@drawable/banner_xbox"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="Xbox"
+            android:targetActivity=".launcher.ShortcutDispatchActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="com.novahdmi.source_id"
+                android:value="xbox" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".launcher.AliasNintendoSwitch"
+            android:banner="@drawable/banner_switch"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="Nintendo Switch"
+            android:targetActivity=".launcher.ShortcutDispatchActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="com.novahdmi.source_id"
+                android:value="nintendo_switch" />
+        </activity-alias>
+
+    </application>
+</manifest>
